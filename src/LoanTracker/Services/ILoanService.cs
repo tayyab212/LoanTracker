@@ -2,7 +2,6 @@ using LoanTracker.Models;
 
 namespace LoanTracker.Services;
 
-/// <summary>Application service for loan operations. Abstraction for testability and extensibility (e.g. console, API).</summary>
 public interface ILoanService
 {
     IReadOnlyList<Loan> GetAllLoans();

@@ -3,7 +3,6 @@ using LoanTracker.Models;
 
 namespace LoanTracker.Repositories;
 
-/// <summary>Stores loans in a single JSON file for simplicity and readability.</summary>
 public sealed class JsonLoanRepository : ILoanRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };

@@ -2,7 +2,6 @@ using LoanTracker.Models;
 
 namespace LoanTracker.Repositories;
 
-/// <summary>Abstraction for persisting and retrieving loans (testability + extensibility).</summary>
 public interface ILoanRepository
 {
     IReadOnlyList<Loan> GetAll();

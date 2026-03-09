@@ -1,65 +1,41 @@
 # Loan Tracker
 
-A small .NET console application to track money you lend to colleagues (e.g. lunch money). Store names and amounts in a file, list all loans or only outstanding ones, and mark loans as repaid.
+Console app to track money you lend to colleagues. Add loans, view them, mark repaid or record partial payments. Data is saved to a JSON file on your machine.
 
-## How to Use
-
-### Run the application
+## Run it
 
 ```bash
 cd src/LoanTracker
 dotnet run
 ```
 
-Or open `LoanTracker.sln` in Visual Studio, set **LoanTracker** as the startup project, and press F5.
+Or open the solution in Visual Studio and run the LoanTracker project.
 
-### Menu options
+At startup the app shows where the JSON file lives (e.g. `%LocalAppData%\LoanTracker\loans.json` on Windows). You can backup or inspect that file anytime.
 
-| Option | Description |
-|--------|-------------|
-| **1) Add loan** | Enter borrower name, amount, currency (EUR/USD/GBP/PKR), optional note. Validated and saved immediately. |
-| **2) View all loans** | Lists every loan with totals (Total lent, Total paid, Total outstanding). |
-| **3) View outstanding** | Lists only unpaid loans and total outstanding per currency. |
-| **4) Mark as repaid (full)** | Choose an outstanding loan by number to mark it fully repaid. |
-| **5) Partial repayment** | Choose an outstanding loan and enter an amount to record a partial payment. |
-| **6) Exit** | Quit the application. |
+## What you can do
 
-### Where is data stored?
+1. **Add a loan** – Name, amount, currency (EUR, USD, GBP, PKR), optional note. Same person can have multiple loans; you get a prompt if they already have outstanding ones.
+2. **View all loans** – Full list plus totals (lent, paid, outstanding per currency).
+3. **View outstanding** – Only unpaid loans and total outstanding.
+4. **Mark as repaid** – Pick a loan by number to mark it fully paid.
+5. **Partial repayment** – Pick a loan and enter how much they paid. If it covers the rest, the loan is marked repaid automatically.
+6. **Exit** – Quit. Type `cancel` or `q` in any prompt to go back.
 
-Loans are stored in a JSON file:
-
-- **Windows:** `%LocalAppData%\LoanTracker\loans.json`
-- **Linux/macOS:** `~/.local/share/LoanTracker/loans.json` (or equivalent)
-
-You can open this file in a text editor to inspect or backup your data.
-
-## Architecture and Design
-
-- **Layers:** Presentation (console) → Application (service) → Domain (model, validation) → Infrastructure (repository). See **ARCHITECTURE.md** for details.
-- **Models:** `Loan` holds Id, ColleagueName, Amount, AmountRepaid, Currency, CreatedAt, optional Description, IsRepaid, RepaidAt.
-- **Repository pattern:** `ILoanRepository` abstracts persistence (`JsonLoanRepository`, `InMemoryLoanRepository`).
-- **Application service:** `ILoanService` / `LoanService` implement use cases (add, list, mark repaid, partial repayment, totals). The console depends on the interface for testability and extensibility.
-- **Console:** `LoanTrackerConsole` handles menu and I/O; `Program.cs` is the composition root (wires repository, service, logger, console).
-
-See **ARCHITECTURE.md** for patterns, testability, extensibility and code style.
-
-## Running Tests
-
-From the solution folder:
+## Tests
 
 ```bash
 dotnet test
 ```
 
-Tests cover:
+xUnit. Service and repository tests use an in-memory store so no file I/O. See the test project for what’s covered.
 
-- **LoanService:** Add loan (validation, storage), get outstanding, mark as repaid, total outstanding.
-- **JsonLoanRepository:** GetAll when file is missing, Add/GetAll persistence, Update (e.g. mark repaid).
+## How it’s built
 
-## Requirements
+The console only talks to a service. The service uses a repository to load and save loans. So: **Console → Service → Repository**. Validation (names, amounts, currencies) lives in one class and is used when adding or editing data.
 
-- .NET 10.0 (or change `TargetFramework` in the `.csproj` files to e.g. `net8.0` if you use an older SDK).
+- **App code** is under `src/LoanTracker` (Program.cs starts the app, Console/ has the menu and prompts, Services/ and Repositories/ do the work).
+- **Tests** are in `tests/LoanTracker.Tests`; they use a fake in-memory repository so no real file is touched.
+- **Data** is one JSON file; the repository interface lets you swap that for something else (e.g. a database) without changing the rest of the app.
 
-## License
-
-Use and extend as you like for your team.
+.NET 10. Change `TargetFramework` in the csproj if you need an older version.
